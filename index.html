@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF7F2" />
   <title>AuraBoard by Akhand — Vision Board & Aesthetic Planner</title>
 
   <!-- Google Fonts: Cormorant Garamond, Inter & Caveat -->
@@ -48,6 +49,21 @@
       background-color: #FAF7F2;
       color: #2D2926;
       overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    button, a, label {
+      touch-action: manipulation;
+    }
+
+    /* Prevent iOS Safari auto-zoom on input focus */
+    @media (max-width: 767px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+      textarea,
+      select {
+        font-size: 16px !important;
+      }
     }
 
     /* Board Surface Themes */
@@ -168,68 +184,69 @@
 <body class="min-h-screen flex flex-col bg-cream text-charcoal selection:bg-blush selection:text-charcoal">
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast-box" class="fixed bottom-5 right-5 z-[110] pointer-events-none transition-all duration-300 opacity-0 translate-y-3">
-    <div class="bg-charcoal text-cream px-4 py-2.5 rounded-full shadow-float text-xs font-medium flex items-center gap-2 border border-white/10">
+  <div id="toast-box" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 z-[110] pointer-events-none transition-all duration-300 opacity-0 translate-y-3 flex justify-center sm:block">
+    <div class="bg-charcoal text-cream px-4 py-2.5 rounded-full shadow-float text-xs font-medium flex items-center gap-2 border border-white/10 max-w-full">
       <span id="toast-icon">✨</span>
-      <span id="toast-msg">Saved!</span>
+      <span id="toast-msg" class="truncate">Saved!</span>
     </div>
   </div>
 
   <!-- ==================== MAIN HEADER / NAVIGATION BAR ==================== -->
-  <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-charcoal/10">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-charcoal/10">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2 lg:py-0 lg:h-16 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-3">
       <!-- Brand Logo -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-charcoal via-[#4A372D] to-terracotta flex items-center justify-center shadow-sm">
-          <svg class="w-5 h-5 text-cream" viewBox="0 0 32 32" fill="none">
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-charcoal via-[#4A372D] to-terracotta flex items-center justify-center shadow-sm">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-cream" viewBox="0 0 32 32" fill="none">
             <path d="M16 3L18.8 11.8L27.5 14.5L18.8 17.2L16 26L13.2 17.2L4.5 14.5L13.2 11.8L16 3Z" fill="currentColor"/>
             <circle cx="24" cy="7" r="2" fill="#F4DFD8"/>
           </svg>
         </div>
         <div class="leading-tight">
-          <span class="font-serif text-xl font-semibold tracking-tight text-charcoal block">AuraBoard</span>
-          <span class="text-[9px] uppercase tracking-[0.2em] text-terracotta font-semibold block -mt-0.5">by Akhand</span>
+          <span class="font-serif text-lg sm:text-xl font-semibold tracking-tight text-charcoal block">AuraBoard</span>
+          <span class="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] text-terracotta font-semibold block -mt-0.5">by Akhand</span>
         </div>
       </div>
 
-      <!-- Center View Switcher -->
-      <nav class="flex items-center bg-parchment/90 p-1 rounded-full border border-charcoal/10 shadow-inner">
-        <button id="nav-board" onclick="switchMainView('board')" class="px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-charcoal text-cream shadow-sm">
+      <!-- Center View Switcher (second row on mobile/tablet, center on lg+) -->
+      <nav class="order-3 lg:order-2 w-full lg:w-auto grid grid-cols-3 lg:flex items-center bg-parchment/90 p-1 rounded-full border border-charcoal/10 shadow-inner">
+        <button id="nav-board" onclick="switchMainView('board')" class="px-2 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-charcoal text-cream shadow-sm text-center whitespace-nowrap">
           Vision Board
         </button>
-        <button id="nav-planner" onclick="switchMainView('planner')" class="px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-inkMuted hover:text-charcoal">
+        <button id="nav-planner" onclick="switchMainView('planner')" class="px-2 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-inkMuted hover:text-charcoal text-center whitespace-nowrap">
           Vision Planner
         </button>
-        <button id="nav-daily" onclick="switchMainView('daily')" class="px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-inkMuted hover:text-charcoal">
+        <button id="nav-daily" onclick="switchMainView('daily')" class="px-2 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-inkMuted hover:text-charcoal text-center whitespace-nowrap">
           Daily Hub
         </button>
       </nav>
 
       <!-- Right Actions -->
-      <div class="flex items-center gap-2">
+      <div class="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2">
         <!-- Save Status Pill -->
         <div id="sync-status-pill" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-parchment/90 border border-charcoal/10 text-[11px] font-medium text-inkMuted">
           <span id="sync-dot" class="w-2 h-2 rounded-full bg-sageDeep"></span>
           <span id="sync-text">Saved</span>
         </div>
 
-        <button onclick="manualSaveNow()" class="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white hover:bg-parchment text-charcoal text-xs font-medium border border-charcoal/10 transition-all" title="Save Workspace">
+        <button onclick="manualSaveNow()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white hover:bg-parchment text-charcoal text-xs font-medium border border-charcoal/10 transition-all min-h-[34px]" title="Save Workspace">
+          <span id="sync-dot-mobile" class="xl:hidden w-2 h-2 rounded-full bg-sageDeep"></span>
           <span>💾</span>
-          <span>Save</span>
+          <span class="hidden sm:inline">Save</span>
         </button>
 
-        <button onclick="openFocusMode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sage/70 hover:bg-sage text-charcoal text-xs sm:text-sm font-medium border border-sageDeep/20 transition-all" title="Focus Mode + Ambient Audio">
+        <button onclick="openFocusMode()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-sage/70 hover:bg-sage text-charcoal text-xs sm:text-sm font-medium border border-sageDeep/20 transition-all min-h-[34px]" title="Focus Mode + Ambient Audio">
           <span>🎧</span>
           <span class="hidden lg:inline">Focus</span>
         </button>
 
-        <button onclick="openWizard()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blush/80 hover:bg-blush text-charcoal text-xs sm:text-sm font-medium border border-terracotta/20 transition-all">
+        <button onclick="openWizard()" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-blush/80 hover:bg-blush text-charcoal text-xs sm:text-sm font-medium border border-terracotta/20 transition-all min-h-[34px]" title="Guided Generator">
           <span>✨</span>
           <span class="hidden lg:inline">Guided Generator</span>
-          <span class="lg:hidden">Guide</span>
+          <span class="hidden sm:inline lg:hidden">Guide</span>
         </button>
 
-        <button id="btn-export" onclick="openExportModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-charcoal hover:bg-charcoal/90 text-cream text-xs sm:text-sm font-medium shadow-sm transition-all">
+        <button id="btn-export" onclick="openExportModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-charcoal hover:bg-charcoal/90 text-cream text-xs sm:text-sm font-medium shadow-sm transition-all min-h-[34px]" title="Export Wallpaper">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -237,17 +254,17 @@
         </button>
 
         <!-- Account Auth Controls -->
-        <div id="auth-guest-actions" class="flex items-center gap-1.5 pl-1 border-l border-charcoal/10">
-          <button onclick="openAuthModal('login')" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-white hover:bg-parchment text-charcoal text-xs font-semibold border border-charcoal/15 transition-all">
+        <div id="auth-guest-actions" class="flex items-center gap-1 sm:gap-1.5 pl-1 border-l border-charcoal/10">
+          <button onclick="openAuthModal('login')" class="px-2 sm:px-3 py-1.5 rounded-full bg-white hover:bg-parchment text-charcoal text-[11px] sm:text-xs font-semibold border border-charcoal/15 transition-all whitespace-nowrap min-h-[34px]">
             Log In
           </button>
-          <button onclick="openAuthModal('signup')" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-terracotta hover:bg-terracotta/90 text-cream text-xs font-semibold shadow-sm transition-all">
+          <button onclick="openAuthModal('signup')" class="px-2 sm:px-3 py-1.5 rounded-full bg-terracotta hover:bg-terracotta/90 text-cream text-[11px] sm:text-xs font-semibold shadow-sm transition-all whitespace-nowrap min-h-[34px]">
             Sign Up
           </button>
         </div>
 
         <div id="auth-user-menu-wrap" class="hidden relative pl-1 border-l border-charcoal/10">
-          <button id="auth-user-btn" onclick="toggleAccountMenu(event)" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-white hover:bg-parchment border border-charcoal/15 text-xs font-semibold text-charcoal transition-all">
+          <button id="auth-user-btn" onclick="toggleAccountMenu(event)" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-1.5 sm:gap-2 pl-1 pr-2 sm:pl-1.5 sm:pr-2.5 py-1 rounded-full bg-white hover:bg-parchment border border-charcoal/15 text-xs font-semibold text-charcoal transition-all min-h-[34px]">
             <span id="auth-user-initial" class="w-6 h-6 rounded-full bg-terracotta text-cream flex items-center justify-center text-[11px] font-bold">A</span>
             <span id="auth-user-name" class="hidden sm:inline max-w-[110px] truncate">Account</span>
             <svg class="w-3.5 h-3.5 text-inkMuted" viewBox="0 0 20 20" fill="currentColor">
@@ -281,41 +298,41 @@
   </header>
 
   <!-- ==================== MAIN WORKSPACE: VISION BOARD ==================== -->
-  <main id="view-board" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-    <!-- Left Curated Asset Studio Sidebar -->
-    <aside class="lg:col-span-4 xl:col-span-3 bg-white rounded-3xl shadow-soft border border-charcoal/8 overflow-hidden flex flex-col lg:max-h-[calc(100vh-110px)]">
+  <main id="view-board" class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+    <!-- Left Curated Asset Studio Sidebar (shown below canvas on mobile, left on lg+) -->
+    <aside class="order-2 lg:order-1 lg:col-span-4 xl:col-span-3 bg-white rounded-3xl shadow-soft border border-charcoal/8 overflow-hidden flex flex-col max-h-[440px] lg:max-h-[calc(100vh-110px)]">
       <!-- Sidebar Tabs -->
       <div class="grid grid-cols-4 border-b border-charcoal/10 bg-parchment/50 p-1.5 gap-1">
-        <button onclick="switchSidebarTab('foryou')" id="stab-foryou" class="stab-btn py-2 rounded-xl text-[11px] font-semibold bg-charcoal text-cream transition">For You</button>
-        <button onclick="switchSidebarTab('art')" id="stab-art" class="stab-btn py-2 rounded-xl text-[11px] font-medium text-inkMuted hover:text-charcoal transition">Art & Pics</button>
-        <button onclick="switchSidebarTab('stickers')" id="stab-stickers" class="stab-btn py-2 rounded-xl text-[11px] font-medium text-inkMuted hover:text-charcoal transition">Stickers</button>
-        <button onclick="switchSidebarTab('notes')" id="stab-notes" class="stab-btn py-2 rounded-xl text-[11px] font-medium text-inkMuted hover:text-charcoal transition">Notes</button>
+        <button onclick="switchSidebarTab('foryou')" id="stab-foryou" class="stab-btn py-2.5 lg:py-2 rounded-xl text-[11px] font-semibold bg-charcoal text-cream transition">For You</button>
+        <button onclick="switchSidebarTab('art')" id="stab-art" class="stab-btn py-2.5 lg:py-2 rounded-xl text-[11px] font-medium text-inkMuted hover:text-charcoal transition">Art & Pics</button>
+        <button onclick="switchSidebarTab('stickers')" id="stab-stickers" class="stab-btn py-2.5 lg:py-2 rounded-xl text-[11px] font-medium text-inkMuted hover:text-charcoal transition">Stickers</button>
+        <button onclick="switchSidebarTab('notes')" id="stab-notes" class="stab-btn py-2.5 lg:py-2 rounded-xl text-[11px] font-medium text-inkMuted hover:text-charcoal transition">Notes</button>
       </div>
 
       <!-- Sidebar Content -->
-      <div id="sidebar-content" class="p-4 space-y-4 overflow-y-auto flex-1"></div>
+      <div id="sidebar-content" class="p-3.5 sm:p-4 space-y-4 overflow-y-auto flex-1"></div>
     </aside>
 
-    <!-- Right Interactive Collage Board -->
-    <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-3 lg:sticky lg:top-20">
+    <!-- Right Interactive Collage Board (shown first on mobile) -->
+    <section class="order-1 lg:order-2 lg:col-span-8 xl:col-span-9 flex flex-col gap-2.5 sm:gap-3 lg:sticky lg:top-20">
       <!-- Board Toolbar -->
-      <div class="bg-white rounded-2xl px-4 py-2.5 shadow-soft border border-charcoal/8 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white rounded-2xl px-3 sm:px-4 py-2.5 shadow-soft border border-charcoal/8 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <!-- Surface Themes -->
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted mr-1">Surface:</span>
-          <button onclick="setBoardTheme('linen')" title="Warm Linen" class="theme-dot w-6 h-6 rounded-full bg-[#FAF7F2] border border-charcoal/25 hover:scale-110 transition"></button>
-          <button onclick="setBoardTheme('dotgrid')" title="Dot Grid" class="theme-dot w-6 h-6 rounded-full bg-[#FDFBF7] border-2 border-dashed border-charcoal/40 hover:scale-110 transition"></button>
-          <button onclick="setBoardTheme('cork')" title="Natural Cork" class="theme-dot w-6 h-6 rounded-full bg-[#DFC7A7] border border-charcoal/25 hover:scale-110 transition"></button>
-          <button onclick="setBoardTheme('sage')" title="Soft Sage" class="theme-dot w-6 h-6 rounded-full bg-[#E3EAE0] border border-charcoal/25 hover:scale-110 transition"></button>
-          <button onclick="setBoardTheme('rose')" title="Blush Rose" class="theme-dot w-6 h-6 rounded-full bg-[#F8EAE6] border border-charcoal/25 hover:scale-110 transition"></button>
-          <button onclick="setBoardTheme('lavender')" title="Lavender Mist" class="theme-dot w-6 h-6 rounded-full bg-[#EFEBF7] border border-charcoal/25 hover:scale-110 transition"></button>
-          <button onclick="setBoardTheme('terracotta')" title="Warm Clay" class="theme-dot w-6 h-6 rounded-full bg-[#EAD6C5] border border-charcoal/25 hover:scale-110 transition"></button>
-          <button onclick="setBoardTheme('ocean')" title="Coastal" class="theme-dot w-6 h-6 rounded-full bg-[#E2ECEF] border border-charcoal/25 hover:scale-110 transition"></button>
-          <button onclick="setBoardTheme('midnight')" title="Midnight" class="theme-dot w-6 h-6 rounded-full bg-[#1F2229] border border-charcoal/40 hover:scale-110 transition"></button>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted mr-0.5 sm:mr-1">Surface:</span>
+          <button onclick="setBoardTheme('linen')" title="Warm Linen" class="theme-dot w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#FAF7F2] border border-charcoal/25 hover:scale-110 transition"></button>
+          <button onclick="setBoardTheme('dotgrid')" title="Dot Grid" class="theme-dot w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#FDFBF7] border-2 border-dashed border-charcoal/40 hover:scale-110 transition"></button>
+          <button onclick="setBoardTheme('cork')" title="Natural Cork" class="theme-dot w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#DFC7A7] border border-charcoal/25 hover:scale-110 transition"></button>
+          <button onclick="setBoardTheme('sage')" title="Soft Sage" class="theme-dot w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#E3EAE0] border border-charcoal/25 hover:scale-110 transition"></button>
+          <button onclick="setBoardTheme('rose')" title="Blush Rose" class="theme-dot w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#F8EAE6] border border-charcoal/25 hover:scale-110 transition"></button>
+          <button onclick="setBoardTheme('lavender')" title="Lavender Mist" class="theme-dot w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#EFEBF7] border border-charcoal/25 hover:scale-110 transition"></button>
+          <button onclick="setBoardTheme('terracotta')" title="Warm Clay" class="theme-dot w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#EAD6C5] border border-charcoal/25 hover:scale-110 transition"></button>
+          <button onclick="setBoardTheme('ocean')" title="Coastal" class="theme-dot w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#E2ECEF] border border-charcoal/25 hover:scale-110 transition"></button>
+          <button onclick="setBoardTheme('midnight')" title="Midnight" class="theme-dot w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#1F2229] border border-charcoal/40 hover:scale-110 transition"></button>
         </div>
 
         <!-- Board Actions -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 ml-auto">
           <button onclick="autoTidyBoard()" class="px-3 py-1.5 rounded-full bg-parchment hover:bg-blush/60 text-charcoal text-xs font-semibold transition">✨ Auto-Tidy</button>
           <button onclick="confirmClearBoard()" class="px-3 py-1.5 rounded-full bg-white hover:bg-red-50 text-inkMuted hover:text-red-600 border border-charcoal/10 text-xs font-medium transition">Clear</button>
         </div>
@@ -324,42 +341,42 @@
       <!-- Canvas Container -->
       <div class="relative rounded-3xl overflow-hidden shadow-soft border border-charcoal/10">
         <!-- Mantra Header Overlay -->
-        <div class="absolute top-4 left-5 right-5 z-20 pointer-events-none flex items-center justify-between">
-          <p id="board-mantra-banner" class="font-serif italic text-lg sm:text-xl text-charcoal/80 bg-cream/75 backdrop-blur-sm px-4 py-1 rounded-full border border-charcoal/10 truncate max-w-[80%]">
+        <div class="absolute top-3 sm:top-4 left-3 sm:left-5 right-3 sm:right-5 z-20 pointer-events-none flex items-center justify-between">
+          <p id="board-mantra-banner" class="font-serif italic text-base sm:text-xl text-charcoal/80 bg-cream/80 backdrop-blur-sm px-3.5 sm:px-4 py-1 rounded-full border border-charcoal/10 truncate max-w-full sm:max-w-[80%]">
             "Create a life that feels good on the inside."
           </p>
         </div>
 
         <!-- Floating Item Inspector Toolbar -->
-        <div id="item-toolbar" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-charcoal/95 text-cream px-3 py-1.5 rounded-full shadow-float flex flex-wrap items-center justify-center gap-1 border border-white/15 max-w-[95%]">
-          <button onclick="modifySelectedItem('rotLeft')" class="px-2 py-1 hover:bg-white/15 rounded-full text-xs transition" title="Rotate Left">↺</button>
-          <button onclick="modifySelectedItem('rotRight')" class="px-2 py-1 hover:bg-white/15 rounded-full text-xs transition" title="Rotate Right">↻</button>
-          <button onclick="modifySelectedItem('scaleDown')" class="px-2 py-1 hover:bg-white/15 rounded-full text-xs transition" title="Smaller">－</button>
-          <button onclick="modifySelectedItem('scaleUp')" class="px-2 py-1 hover:bg-white/15 rounded-full text-xs transition" title="Larger">＋</button>
-          <button id="tb-frame-btn" onclick="modifySelectedItem('cycleFrame')" class="px-2 py-1 hover:bg-white/15 rounded-full text-xs transition" title="Frame Style">Frame</button>
-          <div id="tb-frame-colors" class="flex items-center gap-1 px-1.5">
-            <button onclick="setSelectedFrameColor('#FFFFFF')" title="Classic White" class="w-4 h-4 rounded-full bg-white border border-white/40 hover:scale-125 transition"></button>
-            <button onclick="setSelectedFrameColor('#FAF5EC')" title="Warm Cream" class="w-4 h-4 rounded-full bg-[#FAF5EC] border border-white/40 hover:scale-125 transition"></button>
-            <button onclick="setSelectedFrameColor('#F7E2DC')" title="Soft Blush" class="w-4 h-4 rounded-full bg-[#F7E2DC] border border-white/40 hover:scale-125 transition"></button>
-            <button onclick="setSelectedFrameColor('#E3ECE0')" title="Sage Tint" class="w-4 h-4 rounded-full bg-[#E3ECE0] border border-white/40 hover:scale-125 transition"></button>
-            <button onclick="setSelectedFrameColor('#ECE6F6')" title="Soft Lilac" class="w-4 h-4 rounded-full bg-[#ECE6F6] border border-white/40 hover:scale-125 transition"></button>
-            <button onclick="setSelectedFrameColor('#2D2926')" title="Editorial Noir" class="w-4 h-4 rounded-full bg-[#2D2926] border border-white/60 hover:scale-125 transition"></button>
+        <div id="item-toolbar" class="hidden absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-30 bg-charcoal/95 text-cream px-2.5 sm:px-3 py-1.5 rounded-2xl sm:rounded-full shadow-float flex flex-wrap items-center justify-center gap-1 border border-white/15 sm:max-w-[95%]">
+          <button onclick="modifySelectedItem('rotLeft')" class="px-2.5 py-1.5 sm:px-2 sm:py-1 hover:bg-white/15 rounded-full text-xs transition min-h-[32px]" title="Rotate Left">↺</button>
+          <button onclick="modifySelectedItem('rotRight')" class="px-2.5 py-1.5 sm:px-2 sm:py-1 hover:bg-white/15 rounded-full text-xs transition min-h-[32px]" title="Rotate Right">↻</button>
+          <button onclick="modifySelectedItem('scaleDown')" class="px-2.5 py-1.5 sm:px-2 sm:py-1 hover:bg-white/15 rounded-full text-xs transition min-h-[32px]" title="Smaller">－</button>
+          <button onclick="modifySelectedItem('scaleUp')" class="px-2.5 py-1.5 sm:px-2 sm:py-1 hover:bg-white/15 rounded-full text-xs transition min-h-[32px]" title="Larger">＋</button>
+          <button id="tb-frame-btn" onclick="modifySelectedItem('cycleFrame')" class="px-2.5 py-1.5 sm:px-2 sm:py-1 hover:bg-white/15 rounded-full text-xs transition min-h-[32px]" title="Frame Style">Frame</button>
+          <div id="tb-frame-colors" class="flex items-center gap-1.5 sm:gap-1 px-1.5">
+            <button onclick="setSelectedFrameColor('#FFFFFF')" title="Classic White" class="w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-white border border-white/40 hover:scale-125 transition"></button>
+            <button onclick="setSelectedFrameColor('#FAF5EC')" title="Warm Cream" class="w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-[#FAF5EC] border border-white/40 hover:scale-125 transition"></button>
+            <button onclick="setSelectedFrameColor('#F7E2DC')" title="Soft Blush" class="w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-[#F7E2DC] border border-white/40 hover:scale-125 transition"></button>
+            <button onclick="setSelectedFrameColor('#E3ECE0')" title="Sage Tint" class="w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-[#E3ECE0] border border-white/40 hover:scale-125 transition"></button>
+            <button onclick="setSelectedFrameColor('#ECE6F6')" title="Soft Lilac" class="w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-[#ECE6F6] border border-white/40 hover:scale-125 transition"></button>
+            <button onclick="setSelectedFrameColor('#2D2926')" title="Editorial Noir" class="w-5 h-5 sm:w-4 sm:h-4 rounded-full bg-[#2D2926] border border-white/60 hover:scale-125 transition"></button>
           </div>
-          <button id="tb-tape-btn" onclick="modifySelectedItem('toggleTape')" class="px-2 py-1 hover:bg-white/15 rounded-full text-xs transition" title="Toggle Washi Tape">Tape</button>
-          <button id="tb-goals-btn" onclick="openGoalLinkModal()" class="hidden px-2.5 py-1 bg-terracotta/90 hover:bg-terracotta text-white rounded-full text-xs font-semibold transition" title="Link Milestones to This Card">🎯 Goals</button>
-          <button onclick="modifySelectedItem('duplicate')" class="px-2 py-1 hover:bg-white/15 rounded-full text-xs transition" title="Duplicate">Copy</button>
+          <button id="tb-tape-btn" onclick="modifySelectedItem('toggleTape')" class="px-2.5 py-1.5 sm:px-2 sm:py-1 hover:bg-white/15 rounded-full text-xs transition min-h-[32px]" title="Toggle Washi Tape">Tape</button>
+          <button id="tb-goals-btn" onclick="openGoalLinkModal()" class="hidden px-2.5 py-1.5 sm:py-1 bg-terracotta/90 hover:bg-terracotta text-white rounded-full text-xs font-semibold transition min-h-[32px]" title="Link Milestones to This Card">🎯 Goals</button>
+          <button onclick="modifySelectedItem('duplicate')" class="px-2.5 py-1.5 sm:px-2 sm:py-1 hover:bg-white/15 rounded-full text-xs transition min-h-[32px]" title="Duplicate">Copy</button>
           <div class="w-px h-4 bg-white/20 mx-0.5"></div>
-          <button onclick="modifySelectedItem('delete')" class="px-2 py-1 hover:bg-red-500/80 rounded-full text-xs transition text-red-200 hover:text-white" title="Delete">✕</button>
+          <button onclick="modifySelectedItem('delete')" class="px-2.5 py-1.5 sm:px-2 sm:py-1 hover:bg-red-500/80 rounded-full text-xs transition text-red-200 hover:text-white min-h-[32px]" title="Delete">✕</button>
         </div>
 
         <!-- Board Drop Zone (isolated stacking context so board items never overlap header/modals) -->
-        <div id="vision-canvas" onclick="deselectAllItems(event)" class="surface-linen isolate relative z-0 w-full h-[560px] sm:h-[620px] lg:h-[calc(100vh-175px)] min-h-[520px] max-h-[760px] overflow-hidden"></div>
+        <div id="vision-canvas" onclick="deselectAllItems(event)" class="surface-linen isolate relative z-0 w-full h-[60dvh] min-h-[420px] sm:h-[600px] lg:h-[calc(100vh-175px)] max-h-[760px] overflow-hidden"></div>
       </div>
     </section>
   </main>
 
   <!-- ==================== MAIN WORKSPACE: VISION PLANNER ==================== -->
-  <main id="view-planner" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+  <main id="view-planner" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
     <!-- Top Progress & Stats Ribbon -->
     <section class="bg-gradient-to-r from-white via-parchment/60 to-blush/40 rounded-3xl p-5 sm:p-6 shadow-soft border border-charcoal/8 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
@@ -406,46 +423,47 @@
       </aside>
 
       <!-- Right Calendar Grid -->
-      <section class="lg:col-span-9 bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-charcoal/8">
-        <div class="grid grid-cols-7 gap-2 mb-2 text-center">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Sun</div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Mon</div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Tue</div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Wed</div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Thu</div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Fri</div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Sat</div>
+      <section class="lg:col-span-9 bg-white rounded-3xl p-2.5 sm:p-5 shadow-soft border border-charcoal/8">
+        <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-1.5 sm:mb-2 text-center">
+          <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Sun</div>
+          <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Mon</div>
+          <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Tue</div>
+          <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Wed</div>
+          <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Thu</div>
+          <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Fri</div>
+          <div class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-inkMuted py-1">Sat</div>
         </div>
-        <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+        <p class="sm:hidden text-[11px] text-inkMuted text-center pt-2.5">Tap any date to view or add milestones &amp; photos.</p>
       </section>
     </div>
   </main>
 
   <!-- ==================== MAIN WORKSPACE: DAILY HUB (HABITS, JOURNAL, PIXELS, CAPSULES) ==================== -->
-  <main id="view-daily" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main id="view-daily" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
     <!-- Daily Hub Header & Sub-Navigation -->
-    <section class="bg-gradient-to-r from-white via-parchment/60 to-sage/35 rounded-3xl p-5 sm:p-6 shadow-soft border border-charcoal/8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <section class="bg-gradient-to-r from-white via-parchment/60 to-sage/35 rounded-3xl p-4 sm:p-6 shadow-soft border border-charcoal/8 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <span class="text-[11px] uppercase tracking-[0.2em] text-terracotta font-semibold">Mindful Daily Rituals</span>
         <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal leading-tight mt-0.5">Daily Hub & Reflections</h2>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5 bg-white/85 p-1.5 rounded-2xl border border-charcoal/10">
-        <button onclick="switchDailyTab('habits')" id="dtab-habits" class="dtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-charcoal text-cream shadow-sm transition">🔥 Habit Streaks</button>
-        <button onclick="switchDailyTab('journal')" id="dtab-journal" class="dtab-btn px-3.5 py-2 rounded-xl text-xs font-medium text-inkMuted hover:text-charcoal transition">✍️ Brain Dump</button>
-        <button onclick="switchDailyTab('pixels')" id="dtab-pixels" class="dtab-btn px-3.5 py-2 rounded-xl text-xs font-medium text-inkMuted hover:text-charcoal transition">🎨 Year in Pixels</button>
-        <button onclick="switchDailyTab('capsules')" id="dtab-capsules" class="dtab-btn px-3.5 py-2 rounded-xl text-xs font-medium text-inkMuted hover:text-charcoal transition">💌 Time Capsules</button>
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 bg-white/85 p-1.5 rounded-2xl border border-charcoal/10">
+        <button onclick="switchDailyTab('habits')" id="dtab-habits" class="dtab-btn px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-charcoal text-cream shadow-sm transition text-center">🔥 Habit Streaks</button>
+        <button onclick="switchDailyTab('journal')" id="dtab-journal" class="dtab-btn px-3 sm:px-3.5 py-2 rounded-xl text-xs font-medium text-inkMuted hover:text-charcoal transition text-center">✍️ Brain Dump</button>
+        <button onclick="switchDailyTab('pixels')" id="dtab-pixels" class="dtab-btn px-3 sm:px-3.5 py-2 rounded-xl text-xs font-medium text-inkMuted hover:text-charcoal transition text-center">🎨 Year in Pixels</button>
+        <button onclick="switchDailyTab('capsules')" id="dtab-capsules" class="dtab-btn px-3 sm:px-3.5 py-2 rounded-xl text-xs font-medium text-inkMuted hover:text-charcoal transition text-center">💌 Time Capsules</button>
       </div>
     </section>
 
     <!-- SUB-TAB 1: HABIT STREAK TRACKER -->
     <section id="daily-panel-habits" class="space-y-5 animate-fade-up">
-      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-charcoal/8">
+      <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-soft border border-charcoal/8">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
             <h3 class="font-serif text-xl font-semibold text-charcoal">Habit Streak Tracker</h3>
             <p class="text-xs text-inkMuted">Tap any day dot to log your routine and grow your streak.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <select id="new-habit-icon" class="px-2.5 py-2 rounded-xl bg-cream border border-charcoal/15 text-xs">
               <option value="💧">💧 Hydration</option>
               <option value="📚">📚 Study</option>
@@ -455,7 +473,7 @@
               <option value="✨">✨ Skincare</option>
               <option value="🌿">🌿 Walk</option>
             </select>
-            <input id="new-habit-name" type="text" placeholder="Add a new habit..." onkeydown="if(event.key==='Enter') addNewHabit()" class="px-3.5 py-2 rounded-xl bg-cream/70 border border-charcoal/15 text-xs focus:outline-none focus:border-terracotta w-44 sm:w-56" />
+            <input id="new-habit-name" type="text" placeholder="Add a new habit..." onkeydown="if(event.key==='Enter') addNewHabit()" class="px-3.5 py-2 rounded-xl bg-cream/70 border border-charcoal/15 text-xs focus:outline-none focus:border-terracotta flex-1 min-w-[140px] sm:w-56 sm:flex-none" />
             <button onclick="addNewHabit()" class="px-4 py-2 rounded-xl bg-charcoal hover:bg-charcoal/90 text-cream text-xs font-semibold transition">+ Add Habit</button>
           </div>
         </div>
@@ -479,12 +497,12 @@
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-parchment/75 border border-charcoal/10 flex items-center justify-between gap-3">
+          <div class="p-4 rounded-2xl bg-parchment/75 border border-charcoal/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <p class="text-[10px] uppercase tracking-widest text-terracotta font-semibold">Today's Reflection Prompt</p>
               <p id="journal-prompt-text" class="font-serif italic text-lg text-charcoal mt-0.5">"What is one small win you're proud of today?"</p>
             </div>
-            <button onclick="shuffleJournalPrompt()" class="px-3 py-1.5 rounded-full bg-white hover:bg-blush/60 border border-charcoal/10 text-[11px] font-semibold text-charcoal whitespace-nowrap transition">
+            <button onclick="shuffleJournalPrompt()" class="self-start sm:self-auto px-3 py-1.5 rounded-full bg-white hover:bg-blush/60 border border-charcoal/10 text-[11px] font-semibold text-charcoal whitespace-nowrap transition">
               ↻ Shuffle
             </button>
           </div>
@@ -583,21 +601,23 @@
   </main>
 
   <!-- ==================== FOCUS MODE + AMBIENT AUDIO OVERLAY ==================== -->
-  <div id="focus-overlay" class="hidden fixed inset-0 z-[80] bg-charcoal/55 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-xl my-auto bg-cream/95 backdrop-blur-xl rounded-[2.25rem] p-7 sm:p-9 shadow-float border border-white/50 text-center space-y-6 animate-fade-up relative">
-      <button onclick="closeFocusMode()" class="absolute top-5 right-5 px-3 py-1.5 rounded-full bg-white/80 hover:bg-white text-xs font-semibold text-charcoal border border-charcoal/10 transition">
-        ✕ Exit Focus
-      </button>
+  <div id="focus-overlay" class="hidden fixed inset-0 z-[80] bg-charcoal/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-xl my-auto bg-cream/95 backdrop-blur-xl rounded-[2rem] sm:rounded-[2.25rem] p-5 sm:p-9 shadow-float border border-white/50 text-center space-y-5 sm:space-y-6 animate-fade-up relative max-h-[92dvh] overflow-y-auto">
+      <div class="flex justify-end sm:block">
+        <button onclick="closeFocusMode()" class="sm:absolute sm:top-5 sm:right-5 px-3 py-1.5 rounded-full bg-white/80 hover:bg-white text-xs font-semibold text-charcoal border border-charcoal/10 transition">
+          ✕ Exit Focus
+        </button>
+      </div>
 
       <div>
         <span class="text-[10px] uppercase tracking-[0.22em] text-terracotta font-semibold">Deep Focus Sanctuary</span>
         <p id="focus-mantra-display" class="font-serif italic text-lg sm:text-xl text-charcoal mt-1">"Create a life that feels good on the inside."</p>
       </div>
 
-      <div class="inline-flex items-center gap-1 bg-parchment/90 p-1 rounded-full border border-charcoal/10">
-        <button onclick="setPomodoroMode('focus')" id="pomo-mode-focus" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-charcoal text-cream transition">Focus 25m</button>
-        <button onclick="setPomodoroMode('short')" id="pomo-mode-short" class="px-4 py-1.5 rounded-full text-xs font-medium text-inkMuted hover:text-charcoal transition">Short Break 5m</button>
-        <button onclick="setPomodoroMode('long')" id="pomo-mode-long" class="px-4 py-1.5 rounded-full text-xs font-medium text-inkMuted hover:text-charcoal transition">Long Break 15m</button>
+      <div class="inline-flex flex-wrap justify-center items-center gap-1 bg-parchment/90 p-1 rounded-2xl sm:rounded-full border border-charcoal/10">
+        <button onclick="setPomodoroMode('focus')" id="pomo-mode-focus" class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold bg-charcoal text-cream transition">Focus 25m</button>
+        <button onclick="setPomodoroMode('short')" id="pomo-mode-short" class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium text-inkMuted hover:text-charcoal transition">Short Break 5m</button>
+        <button onclick="setPomodoroMode('long')" id="pomo-mode-long" class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-medium text-inkMuted hover:text-charcoal transition">Long Break 15m</button>
       </div>
 
       <div class="relative w-52 h-52 mx-auto flex items-center justify-center">
@@ -736,7 +756,7 @@
   </div>
 
   <!-- ==================== GUIDED ONBOARDING WIZARD MODAL ==================== -->
-  <div id="wizard-modal" class="hidden fixed inset-0 z-[80] bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="wizard-modal" class="hidden fixed inset-0 z-[80] bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-cream w-full max-w-2xl my-auto rounded-[2rem] shadow-float border border-charcoal/10 overflow-hidden animate-fade-up">
       <div class="px-6 py-4 bg-parchment/80 border-b border-charcoal/10 flex items-center justify-between">
         <div>
@@ -767,7 +787,7 @@
   </div>
 
   <!-- ==================== PLANNER DAY DETAIL MODAL ==================== -->
-  <div id="day-modal" class="hidden fixed inset-0 z-[80] bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="day-modal" class="hidden fixed inset-0 z-[80] bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-cream w-full max-w-xl my-auto rounded-[2rem] shadow-float border border-charcoal/10 overflow-hidden animate-fade-up">
       <div class="px-6 py-4 bg-parchment/80 border-b border-charcoal/10 flex items-center justify-between">
         <div>
@@ -838,7 +858,7 @@
   </div>
 
   <!-- ==================== LOGIN / SIGN UP MODAL ==================== -->
-  <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" onclick="if(event.target===this) closeAuthModal()" class="hidden fixed inset-0 z-[95] bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" onclick="if(event.target===this) closeAuthModal()" class="hidden fixed inset-0 z-[95] bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-cream w-full max-w-md my-auto rounded-[2rem] shadow-float border border-charcoal/10 overflow-hidden animate-fade-up">
       <div class="px-6 py-5 bg-parchment/80 border-b border-charcoal/10 flex items-center justify-between">
         <div>
@@ -1167,25 +1187,26 @@
 
     function setSyncStatus(status) {
       const dot = document.getElementById('sync-dot');
+      const mobileDot = document.getElementById('sync-dot-mobile');
       const txt = document.getElementById('sync-text');
       const menuSaved = document.getElementById('menu-last-saved');
-      if (!dot || !txt) return;
       if (status === 'saving') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-        txt.textContent = 'Saving...';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        if (mobileDot) mobileDot.className = 'xl:hidden w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        if (txt) txt.textContent = 'Saving...';
       } else if (status === 'error') {
-        dot.className = 'w-2 h-2 rounded-full bg-red-500';
-        txt.textContent = 'Save error';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500';
+        if (mobileDot) mobileDot.className = 'xl:hidden w-2 h-2 rounded-full bg-red-500';
+        if (txt) txt.textContent = 'Save error';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-sageDeep';
-        if (currentUser) {
-          if (authBackend === 'server') {
-            txt.textContent = serverDbType === 'mongodb' ? 'Saved to MongoDB' : 'Saved to Server DB';
-          } else {
-            txt.textContent = 'Saved locally';
-          }
-        } else {
-          txt.textContent = 'Guest (not in DB)';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-sageDeep';
+        if (mobileDot) mobileDot.className = 'xl:hidden w-2 h-2 rounded-full bg-sageDeep';
+        if (txt) {
+          txt.textContent = currentUser
+            ? (authBackend === 'server'
+              ? (serverDbType === 'mongodb' ? 'Saved to MongoDB' : 'Saved to Server DB')
+              : 'Saved locally')
+            : 'Guest (not in DB)';
         }
         if (menuSaved && lastSavedAt) {
           const t = formatSavedTime(lastSavedAt);
@@ -1747,9 +1768,9 @@
       document.getElementById('view-daily').classList.toggle('hidden', !isDaily);
       document.getElementById('btn-export').classList.toggle('hidden', !isBoard);
 
-      document.getElementById('nav-board').className = `px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${isBoard ? 'bg-charcoal text-cream shadow-sm' : 'text-inkMuted hover:text-charcoal'}`;
-      document.getElementById('nav-planner').className = `px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${isPlanner ? 'bg-charcoal text-cream shadow-sm' : 'text-inkMuted hover:text-charcoal'}`;
-      document.getElementById('nav-daily').className = `px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${isDaily ? 'bg-charcoal text-cream shadow-sm' : 'text-inkMuted hover:text-charcoal'}`;
+      document.getElementById('nav-board').className = `px-2 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-center whitespace-nowrap ${isBoard ? 'bg-charcoal text-cream shadow-sm' : 'text-inkMuted hover:text-charcoal'}`;
+      document.getElementById('nav-planner').className = `px-2 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-center whitespace-nowrap ${isPlanner ? 'bg-charcoal text-cream shadow-sm' : 'text-inkMuted hover:text-charcoal'}`;
+      document.getElementById('nav-daily').className = `px-2 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-center whitespace-nowrap ${isDaily ? 'bg-charcoal text-cream shadow-sm' : 'text-inkMuted hover:text-charcoal'}`;
 
       if (isPlanner) renderPlanner();
       if (isDaily) renderDailyHub();
@@ -1763,7 +1784,7 @@
       state.boardTheme = theme;
       const canvas = document.getElementById('vision-canvas');
       if (canvas) {
-        canvas.className = `surface-${theme} isolate relative z-0 w-full h-[560px] sm:h-[620px] lg:h-[calc(100vh-175px)] min-h-[520px] max-h-[760px] overflow-hidden`;
+        canvas.className = `surface-${theme} isolate relative z-0 w-full h-[60dvh] min-h-[420px] sm:h-[600px] lg:h-[calc(100vh-175px)] max-h-[760px] overflow-hidden`;
       }
       if (persist) saveState();
     }
@@ -1799,10 +1820,12 @@
       const canvas = document.getElementById('vision-canvas');
       const cw = canvas && canvas.clientWidth > 100 ? canvas.clientWidth : 900;
       const ch = canvas && canvas.clientHeight > 100 ? canvas.clientHeight : 600;
-      const cols = Math.max(2, Math.floor((cw - 40) / 210));
+      const cols = cw < 460 ? 1 : Math.max(2, Math.floor((cw - 40) / 210));
       const idx = state.boardItems.length;
       const pos = {
-        x: 24 + (idx % cols) * Math.floor((cw - 220) / Math.max(1, cols - 1 || 1)) + Math.floor(Math.random() * 14),
+        x: cols === 1
+          ? Math.max(16, Math.floor((cw - 196) / 2) + (Math.floor(Math.random() * 24) - 12))
+          : 24 + (idx % cols) * Math.floor((cw - 220) / Math.max(1, cols - 1 || 1)) + Math.floor(Math.random() * 14),
         y: 66 + (Math.floor(idx / cols) % 2) * Math.min(240, Math.max(110, Math.floor((ch - 310) / 1.1))) + Math.floor(Math.random() * 16),
         rot: Math.floor(Math.random() * 7) - 3
       };
@@ -2252,51 +2275,57 @@
 
     function attachDragHandlers(el, item) {
       let dragging = false;
+      let activePointerId = null;
       let startX = 0, startY = 0, origX = 0, origY = 0;
 
       const onDown = (e) => {
-        if (e.target.closest('input') || e.target.isContentEditable) {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.target.closest('input, button, label, textarea, select') || e.target.isContentEditable) {
           selectBoardItem(item.id);
           return;
         }
         e.stopPropagation();
         selectBoardItem(item.id);
         dragging = true;
-        const pt = e.touches ? e.touches[0] : e;
-        startX = pt.clientX;
-        startY = pt.clientY;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
         origX = item.x;
         origY = item.y;
         item.z = ++maxZIndex;
         el.style.zIndex = item.z;
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch {}
       };
 
       const onMove = (e) => {
-        if (!dragging) return;
-        const pt = e.touches ? e.touches[0] : e;
+        if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
         const canvas = document.getElementById('vision-canvas');
         const cw = canvas ? canvas.clientWidth : 900;
         const ch = canvas ? canvas.clientHeight : 600;
         const maxX = Math.max(12, cw - el.offsetWidth - 12);
         const maxY = Math.max(54, ch - el.offsetHeight - 14);
-        item.x = Math.round(Math.min(maxX, Math.max(12, origX + (pt.clientX - startX))));
-        item.y = Math.round(Math.min(maxY, Math.max(54, origY + (pt.clientY - startY))));
+        item.x = Math.round(Math.min(maxX, Math.max(12, origX + (e.clientX - startX))));
+        item.y = Math.round(Math.min(maxY, Math.max(54, origY + (e.clientY - startY))));
         el.style.left = `${item.x}px`;
         el.style.top = `${item.y}px`;
       };
 
-      const onUp = () => {
-        if (!dragging) return;
+      const onUp = (e) => {
+        if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
         dragging = false;
+        activePointerId = null;
+        try {
+          if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        } catch {}
         saveState();
       };
 
-      el.addEventListener('mousedown', onDown);
-      el.addEventListener('touchstart', onDown, { passive: true });
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('touchmove', onMove, { passive: true });
-      window.addEventListener('mouseup', onUp);
-      window.addEventListener('touchend', onUp);
+      el.addEventListener('pointerdown', onDown);
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onUp);
+      el.addEventListener('pointercancel', onUp);
     }
 
     function selectBoardItem(id) {
@@ -2416,16 +2445,18 @@
       const cw = canvas && canvas.clientWidth > 100 ? canvas.clientWidth : 900;
       const ch = canvas && canvas.clientHeight > 100 ? canvas.clientHeight : 600;
       const cards = state.boardItems.filter(i => i.type !== 'sticker' && i.type !== 'washi');
-      const cols = Math.max(2, Math.min(4, Math.floor((cw - 32) / 210)));
+      const cols = cw < 460 ? 1 : Math.max(2, Math.min(4, Math.floor((cw - 32) / 210)));
       const rows = Math.max(1, Math.ceil(cards.length / cols));
-      const colStep = Math.floor((cw - 220) / Math.max(1, cols - 1 || 1));
+      const colStep = cols > 1 ? Math.floor((cw - 220) / Math.max(1, cols - 1)) : 0;
       const rowStep = rows > 1 ? Math.min(255, Math.floor((ch - 290) / (rows - 1))) : 0;
 
       cards.forEach((item, idx) => {
         const col = idx % cols;
         const row = Math.floor(idx / cols);
-        item.x = 22 + col * Math.min(225, colStep);
-        item.y = 66 + row * Math.max(120, rowStep);
+        item.x = cols === 1
+          ? Math.max(16, Math.floor((cw - 196) / 2) + (idx % 2 === 0 ? -12 : 12))
+          : 22 + col * Math.min(225, colStep);
+        item.y = 66 + row * Math.max(96, rowStep);
         item.rot = (idx % 2 === 0 ? -2 : 2);
         clampItemToCanvas(item);
       });
@@ -3136,7 +3167,7 @@
       let html = '';
 
       for (let i = 0; i < firstDay; i++) {
-        html += `<div class="min-h-[96px] rounded-2xl bg-parchment/30"></div>`;
+        html += `<div class="min-h-[60px] sm:min-h-[96px] rounded-xl sm:rounded-2xl bg-parchment/30"></div>`;
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -3153,19 +3184,32 @@
         const isToday = key === todayKey;
         const stickersHtml = (entry?.stickers || []).slice(0, 2).map(sid => {
           const stk = STICKERS.find(s => s.id === sid);
-          return stk ? `<span class="w-4 h-4 inline-block">${stk.svg}</span>` : '';
+          return stk ? `<span class="w-3.5 h-3.5 sm:w-4 sm:h-4 inline-block">${stk.svg}</span>` : '';
+        }).join('');
+
+        const mobileDotsHtml = visibleItems.slice(0, 4).map(it => {
+          const st = CATEGORY_STYLES[it.cat] || CATEGORY_STYLES.Personal;
+          return `<span class="w-1.5 h-1.5 rounded-full ${it.done ? 'opacity-40' : ''}" style="background-color: ${st.dot}"></span>`;
         }).join('');
 
         html += `
-          <div onclick="openDayModal('${key}')" class="min-h-[96px] p-2 rounded-2xl border transition cursor-pointer hover:-translate-y-0.5 hover:shadow-soft flex flex-col justify-between relative overflow-hidden ${
+          <div onclick="openDayModal('${key}')" class="min-h-[60px] sm:min-h-[96px] p-1 sm:p-2 rounded-xl sm:rounded-2xl border transition cursor-pointer hover:-translate-y-0.5 hover:shadow-soft flex flex-col justify-between relative overflow-hidden ${
             isToday ? 'bg-blush/35 border-terracotta' : 'bg-cream/60 border-charcoal/10 hover:bg-white'
           }">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold ${isToday ? 'w-6 h-6 rounded-full bg-terracotta text-white flex items-center justify-center' : 'text-charcoal'}">${d}</span>
+            <div class="flex items-center justify-between gap-0.5">
+              <span class="text-[11px] sm:text-xs font-bold ${isToday ? 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-terracotta text-white flex items-center justify-center' : 'text-charcoal'}">${d}</span>
               <div class="flex items-center gap-0.5">${stickersHtml}</div>
             </div>
 
-            <div class="space-y-1 my-1">
+            <!-- Compact Dots on Mobile -->
+            <div class="sm:hidden flex flex-wrap items-center gap-1 mt-1">
+              ${mobileDotsHtml}
+              ${visibleItems.length > 4 ? `<span class="text-[8px] font-semibold text-inkMuted">+${visibleItems.length - 4}</span>` : ''}
+              ${entry?.photo ? `<span class="text-[9px] leading-none">📷</span>` : ''}
+            </div>
+
+            <!-- Full Labels on Tablet/Desktop -->
+            <div class="hidden sm:block space-y-1 my-1">
               ${visibleItems.slice(0, 2).map(it => {
                 const st = CATEGORY_STYLES[it.cat] || CATEGORY_STYLES.Personal;
                 return `<div class="text-[10px] px-1.5 py-0.5 rounded-md truncate ${st.bg} ${st.text} ${it.done ? 'line-through opacity-60' : 'font-medium'}">${escapeHtml(it.text)}</div>`;
@@ -3173,7 +3217,7 @@
               ${visibleItems.length > 2 ? `<div class="text-[9px] text-inkMuted pl-1">+${visibleItems.length - 2} more</div>` : ''}
             </div>
 
-            ${entry?.photo ? `<img src="${entry.photo}" alt="Memory" class="w-full h-9 object-cover rounded-lg border border-white shadow-sm mt-1" />` : ''}
+            ${entry?.photo ? `<img src="${entry.photo}" alt="Memory" class="hidden sm:block w-full h-9 object-cover rounded-lg border border-white shadow-sm mt-1" />` : ''}
           </div>
         `;
       }
