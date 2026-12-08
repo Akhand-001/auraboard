@@ -1,5 +1,14 @@
 [build]
-  publish = "."
+  command = "mkdir -p dist && cp index.html .nojekyll dist/"
+  publish = "dist"
+
+# Proxy all /api/* requests from Netlify to your Render backend so auth cookies stay same-origin.
+# IMPORTANT: After deploying on Render, replace the URL below with your actual Render service URL.
+[[redirects]]
+  from = "/api/*"
+  to = "https://auraboard.onrender.com/api/:splat"
+  status = 200
+  force = true
 
 [[headers]]
   for = "/*"

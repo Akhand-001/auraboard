@@ -1379,16 +1379,25 @@
       document.getElementById('auth-user-btn')?.setAttribute('aria-expanded', 'false');
     }
 
+    function getApiUrl(path) {
+      const metaBase = document.querySelector('meta[name="auraboard-api-base"]')?.getAttribute('content') || '';
+      const base = (window.AURABOARD_API_BASE || metaBase || '').trim().replace(/\/+$/, '');
+      return `${base}${path}`;
+    }
+
     async function apiJson(url, options = {}) {
-      const res = await fetch(url, {
-        credentials: 'same-origin',
+      const targetUrl = getApiUrl(url);
+      const isCrossOrigin = targetUrl.startsWith('http') && !targetUrl.startsWith(window.location.origin);
+      const res = await fetch(targetUrl, {
+        credentials: isCrossOrigin ? 'include' : 'same-origin',
         headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
         ...options
       });
       const ct = res.headers.get('content-type') || '';
       if (!ct.includes('application/json')) {
-        const err = new Error('NO_API_BACKEND');
-        err.code = 'NO_API_BACKEND';
+        const code = (res.status === 404 || res.status === 405) ? 'NO_API_BACKEND' : 'BACKEND_WAKING';
+        const err = new Error(code === 'BACKEND_WAKING' ? 'Backend is waking up. Please try again in a few seconds.' : code);
+        err.code = code;
         throw err;
       }
       const data = await res.json();
@@ -1505,7 +1514,7 @@
       await saveState(true);
       if (authBackend === 'server') {
         try {
-          await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+          await apiJson('/api/auth/logout', { method: 'POST' });
         } catch (err) {
           console.warn('Logout notice:', err);
         }
@@ -1590,9 +1599,11 @@
       if (!hasPendingSave || !currentUser || authBackend !== 'server') return;
       clearTimeout(saveTimer);
       try {
-        fetch('/api/workspace', {
+        const targetUrl = getApiUrl('/api/workspace');
+        const isCrossOrigin = targetUrl.startsWith('http') && !targetUrl.startsWith(window.location.origin);
+        fetch(targetUrl, {
           method: 'POST',
-          credentials: 'same-origin',
+          credentials: isCrossOrigin ? 'include' : 'same-origin',
           keepalive: true,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ workspace: state })
@@ -1622,8 +1633,19 @@
       state = getDefaultState();
       currentUser = null;
 
+      const fetchMeWithRetry = async () => {
+        try {
+          return await apiJson('/api/auth/me', { method: 'GET' });
+        } catch (err) {
+          if (err.code === 'NO_API_BACKEND') throw err;
+          // Retry once in case Render free tier is waking up from sleep
+          await new Promise(r => setTimeout(r, 2000));
+          return await apiJson('/api/auth/me', { method: 'GET' });
+        }
+      };
+
       try {
-        const me = await apiJson('/api/auth/me', { method: 'GET' });
+        const me = await fetchMeWithRetry();
         authBackend = 'server';
         serverDbType = me.storage || 'server';
         if (me.authenticated && me.user) {
@@ -1633,20 +1655,27 @@
         } else {
           state = loadLocalStateForKey(STORAGE_KEY) || getDefaultState();
         }
-      } catch {
-        // Static hosting mode (no Python backend): use local account vault if signed in
-        authBackend = 'local';
-        serverDbType = 'local';
-        const sessionUserId = localStorage.getItem(LOCAL_SESSION_KEY);
-        if (sessionUserId) {
-          const account = readLocalAccounts().find(a => a.id === sessionUserId);
-          if (account) {
-            currentUser = { id: account.id, name: account.name, email: account.email };
-          } else {
-            localStorage.removeItem(LOCAL_SESSION_KEY);
+      } catch (err) {
+        if (err.code === 'NO_API_BACKEND') {
+          // Static hosting mode (no backend): use local account vault if signed in
+          authBackend = 'local';
+          serverDbType = 'local';
+          const sessionUserId = localStorage.getItem(LOCAL_SESSION_KEY);
+          if (sessionUserId) {
+            const account = readLocalAccounts().find(a => a.id === sessionUserId);
+            if (account) {
+              currentUser = { id: account.id, name: account.name, email: account.email };
+            } else {
+              localStorage.removeItem(LOCAL_SESSION_KEY);
+            }
           }
+          state = loadLocalStateForKey(getActiveStorageKey()) || getDefaultState();
+        } else {
+          authBackend = 'server';
+          serverDbType = 'server';
+          state = loadLocalStateForKey(STORAGE_KEY) || getDefaultState();
+          showToast('Backend server is waking up — try refreshing in a few seconds.', '⏳');
         }
-        state = loadLocalStateForKey(getActiveStorageKey()) || getDefaultState();
       }
 
       if (!currentUser && !localStorage.getItem(STORAGE_KEY)) {

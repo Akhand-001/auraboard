@@ -1,5 +1,7 @@
 """Web server and MongoDB/SQLite auth & workspace API for AuraBoard."""
 
+from __future__ import annotations
+
 from datetime import datetime, timedelta, timezone
 from functools import partial
 import hashlib
@@ -431,15 +433,38 @@ class AuraBoardHandler(SimpleHTTPRequestHandler):
         morsel = cookie.get(SESSION_COOKIE)
         return morsel.value if morsel else None
 
+    def _allowed_cors_origin(self) -> str | None:
+        origin = (self.headers.get("Origin") or "").strip()
+        if not origin:
+            return None
+        configured = os.environ.get("CORS_ALLOWED_ORIGINS", "").strip()
+        if not configured:
+            return None
+        allowed = [item.strip().rstrip("/") for item in configured.split(",") if item.strip()]
+        if origin.rstrip("/") in allowed:
+            return origin
+        return None
+
+    def _send_cors_headers(self) -> None:
+        origin = self._allowed_cors_origin()
+        if origin:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Credentials", "true")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
+            self.send_header("Vary", "Origin")
+
     def _build_session_cookie(self, value: str, max_age: int) -> str:
+        is_cross_origin = self._allowed_cors_origin() is not None and self._is_secure_request()
+        same_site = "SameSite=None" if is_cross_origin else "SameSite=Lax"
         parts = [
             f"{SESSION_COOKIE}={value}",
             "Path=/",
             "HttpOnly",
-            "SameSite=Lax",
+            same_site,
             f"Max-Age={max_age}",
         ]
-        if self._is_secure_request():
+        if self._is_secure_request() or is_cross_origin:
             parts.append("Secure")
         return "; ".join(parts)
 
@@ -454,6 +479,7 @@ class AuraBoardHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self._send_cors_headers()
         if extra_headers:
             for k, v in extra_headers:
                 self.send_header(k, v)
@@ -575,6 +601,11 @@ class AuraBoardHandler(SimpleHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return
         super().do_HEAD()
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self._send_cors_headers()
+        self.end_headers()
 
     def do_POST(self) -> None:
         route_path = urlparse(self.path).path
